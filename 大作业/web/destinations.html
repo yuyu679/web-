@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>目的地 — 漫游世界</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <h1 class="logo">漫游世界</h1>
+      <nav class="nav">
+        <a href="index.html">首页</a>
+        <a href="destinations.html" class="active">目的地</a>
+        <a href="about.html">关于我们</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="grid-intro">
+      <h2>目的地列表</h2>
+      <p>探索世界各地的精彩地点 — 点击卡片查看详情（示例静态页）。</p>
+      <div style="margin-top:0.8rem;display:flex;gap:.5rem;align-items:center;">
+        <input id="search" placeholder="搜索目的地或标签（例如：海滩、古城）" style="flex:1;padding:.6rem;border-radius:6px;border:1px solid #ddd">
+        <select id="filter" style="padding:.5rem;border-radius:6px;border:1px solid #ddd">
+          <option value="">全部分类</option>
+          <option value="beach">海岛</option>
+          <option value="city">城市</option>
+          <option value="nature">自然</option>
+        </select>
+        <button id="show-fav" class="btn">查看收藏</button>
+      </div>
+    </section>
+
+    <section class="destination-grid" id="dest-grid">
+      <!-- Cards populated by JS -->
+    </section>
+
+    <div id="pagination" style="display:flex;gap:.5rem;justify-content:center;margin-top:1rem"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2025 漫游世界</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script>
+    // load destinations from JSON file and support pagination
+    let ALL_DESTS = [];
+    const PER_PAGE = 6;
+    let currentPage = 1;
+    let filteredDests = [];
+    
+    function fetchDataAndRender(page=1){
+      showLoading();
+      
+      // 首先尝试从localStorage获取数据
+      const cachedData = localStorage.getItem('destinations_data');
+      if (cachedData) {
+        try {
+          ALL_DESTS = JSON.parse(cachedData);
+          applyFiltersAndRender(page);
+          hideLoading();
+          return;
+        } catch (e) {
+          console.warn('缓存数据解析失败，尝试重新加载');
+        }
+      }
+      
+      // 尝试从JSON文件加载
+      fetch('data/destinations.json')
+        .then(r => {
+          if (!r.ok) throw new Error('Network response was not ok');
+          return r.json();
+        })
+        .then(data => {
+          ALL_DESTS = data;
+          // 缓存数据到localStorage
+          localStorage.setItem('destinations_data', JSON.stringify(data));
+          applyFiltersAndRender(page);
+          hideLoading();
+        })
+        .catch(err => {
+          console.error('无法加载JSON文件，使用默认内嵌数据', err);
+          ALL_DESTS = getDefaultDestinations();
+          applyFiltersAndRender(page);
+          hideLoading();
+          
+          // 显示更友好的错误信息
+          const errorMsg = document.createElement('div');
+          errorMsg.className = 'error-message';
+          errorMsg.innerHTML = `
+            <strong>⚠️ 数据加载提示</strong><br>
+            无法从服务器加载最新数据，正在显示缓存内容。<br>
+            <small>这可能是由于网络问题或本地文件访问限制导致的。</small>
+          `;
+          errorMsg.style.cssText = `
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            text-align: center;
+          `;
+          
+          const container = document.querySelector('.container');
+          if (container) {
+            container.insertBefore(errorMsg, container.firstChild);
+            
+            // 5秒后自动隐藏提示
+            setTimeout(() => {
+              if (errorMsg.parentNode) {
+                errorMsg.parentNode.removeChild(errorMsg);
+              }
+            }, 5000);
+          }
+        });
+    }
+    
+    function getDefaultDestinations() {
+      return [
+        {id:'bali', title:'巴厘岛', desc:'热带海岛，适合度假、冲浪与放松。', img:'https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?w=800&h=600&fit=crop&crop=center', tags:['beach']},
+        {id:'kyoto', title:'京都', desc:'古都风情、寺庙与樱花。', img:'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=800&h=600&fit=crop&crop=center', tags:['city']},
+        {id:'iceland', title:'冰岛', desc:'极光、冰川与原始自然。', img:'https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=800&h=600&fit=crop&crop=center', tags:['nature']},
+        {id:'paris', title:'巴黎', desc:'浪漫之都，艺术与咖啡。', img:'https://images.unsplash.com/photo-1431274172761-fca41d930114?w=800&h=600&fit=crop&crop=center', tags:['city']},
+        {id:'maldives', title:'马尔代夫', desc:'私人沙滩与水上屋。', img:'https://images.unsplash.com/photo-1540206395-68808572332f?w=1200&h=600&fit=crop&crop=center', tags:['beach']},
+        {id:'patagonia', title:'巴塔哥尼亚', desc:'辽阔荒野与绝美冰川。', img:'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=800&h=600&fit=crop&crop=center', tags:['nature']},
+        {id:'santorini', title:'圣托里尼', desc:'爱琴海的蓝白小镇，夕阳闻名。', img:'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=800&h=600&fit=crop&crop=center', tags:['city']},
+        {id:'banff', title:'班夫国家公园', desc:'落基山脉的湖光山色。', img:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600&fit=crop&crop=center', tags:['nature']},
+        {id:'tokyo', title:'东京', desc:'现代都市与传统文化的完美融合。', 
+          img:'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=800&h=600&fit=crop&crop=center', 
+          tags:['city'],
+          details: {
+            location: '日本本州岛关东地区',
+            population: '约1400万（2023年）',
+            attractions: ['东京塔', '浅草寺', '涩谷十字路口', '新宿御苑', '迪士尼乐园', '上野公园'],
+            bestSeason: '春季（3-5月，樱花季）和秋季（9-11月，红叶季）',
+            transportation: '地铁网络发达，覆盖全东京及周边地区，是最便捷的出行方式',
+            food: ['寿司', '拉面', '天妇罗', '烤鳗鱼', '烧肉', '居酒屋小吃'],
+            culture: '融合了传统和现代元素，既有古老的寺庙神社，也有最前沿的科技和流行文化'
+          }
+        },
+        {id:'sydney', title:'悉尼', desc:'海港城市，歌剧院与海港大桥。', img:'https://images.unsplash.com/photo-1549180030-48bf079fb38a?w=800&h=600&fit=crop&crop=center', tags:['city']},
+        {id:'switzerland', title:'瑞士', desc:'阿尔卑斯山脉的壮丽景色。', img:'https://images.unsplash.com/photo-1527004013197-933c4bb611b3?w=800&h=600&fit=crop&crop=center', tags:['nature']},
+        {id:'dubai', title:'迪拜', desc:'现代奢华与沙漠风情的结合。', img:'https://images.unsplash.com/photo-1518684079-3c830dcef090?w=800&h=600&fit=crop&crop=center', tags:['city']}
+      ];
+    }
+    
+    function showLoading() {
+      const grid = document.getElementById('dest-grid');
+      grid.innerHTML = '<div style="text-align: center; padding: 2rem; color: #666;">加载中...</div>';
+    }
+    
+    function hideLoading() {
+      // 加载状态会在renderListWithPagination中清除
+    }
+
+    function applyFiltersAndRender(page=1){
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const f = document.getElementById('filter').value;
+      
+      filteredDests = ALL_DESTS.filter(d => {
+        const inTag = !f || d.tags.includes(f);
+        const inQ = !q || (
+          d.title.toLowerCase().includes(q) || 
+          d.desc.toLowerCase().includes(q) || 
+          d.tags.join(' ').toLowerCase().includes(q)
+        );
+        return inTag && inQ;
+      });
+      
+      currentPage = page;
+      renderListWithPagination(filteredDests, page);
+    }
+
+    function renderListWithPagination(list, page){
+      const grid = document.getElementById('dest-grid');
+      
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: #666;">
+            <h3>没有找到匹配的目的地</h3>
+            <p>尝试调整搜索条件或筛选器</p>
+            <button class="btn" onclick="clearFilters()" style="margin-top: 1rem;">清除筛选</button>
+          </div>
+        `;
+        document.getElementById('pagination').innerHTML = '';
+        return;
+      }
+      
+      grid.innerHTML = '';
+      const start = (page-1) * PER_PAGE;
+      const slice = list.slice(start, start + PER_PAGE);
+      
+      slice.forEach(d => {
+        const art = document.createElement('article');
+        art.className = 'dest-card card';
+        art.innerHTML = `
+          <img src="${d.img}" alt="${d.title}" loading="lazy">
+          <div class="dest-info" style="padding: 1rem">
+            <h3>${d.title}</h3>
+            <p>${d.desc}</p>
+            <div style="display: flex; gap: 0.5rem; margin-top: 1rem; align-items: center; flex-wrap: wrap;">
+              <button class="btn fav-btn" data-id="${d.id}">
+                <span class="fav-icon">♡</span> <span class="fav-text">收藏</span>
+              </button>
+              <button class="btn" onclick="viewDetails('${d.id}')">查看详情</button>
+              <div style="display: flex; gap: 0.3rem; margin-left: auto;">
+                ${d.tags.map(tag => `<span class="tag" style="background: var(--accent); color: white; padding: 0.2rem 0.5rem; border-radius: 12px; font-size: 0.8rem;">${getTagName(tag)}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(art);
+      });
+      
+      // 分页控件
+      renderPagination(list, page);
+      
+      // 绑定收藏事件
+      document.querySelectorAll('.fav-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const id = btn.dataset.id;
+          const isFaved = toggleFavorite(id);
+          updateFavButton(btn, isFaved);
+        });
+      });
+      
+      // 更新收藏按钮状态
+      setTimeout(() => {
+        document.querySelectorAll('.fav-btn').forEach(btn => {
+          const id = btn.dataset.id;
+          const isFaved = isFavorite(id);
+          updateFavButton(btn, isFaved);
+        });
+      }, 100);
+    }
+    
+    function renderPagination(list, page) {
+      const totalPages = Math.ceil(list.length / PER_PAGE) || 1;
+      const pag = document.getElementById('pagination');
+      pag.innerHTML = '';
+      
+      if (totalPages <= 1) return;
+      
+      // 上一页按钮
+      if (page > 1) {
+        const prevBtn = document.createElement('button');
+        prevBtn.className = 'btn';
+        prevBtn.innerHTML = '‹ 上一页';
+        prevBtn.addEventListener('click', () => applyFiltersAndRender(page - 1));
+        pag.appendChild(prevBtn);
+      }
+      
+      // 页码按钮
+      const startPage = Math.max(1, page - 2);
+      const endPage = Math.min(totalPages, page + 2);
+      
+      for (let i = startPage; i <= endPage; i++) {
+        const b = document.createElement('button');
+        b.className = 'btn';
+        b.textContent = i;
+        if (i === page) {
+          b.style.background = 'var(--accent)';
+          b.style.color = 'white';
+        }
+        b.addEventListener('click', () => applyFiltersAndRender(i));
+        pag.appendChild(b);
+      }
+      
+      // 下一页按钮
+      if (page < totalPages) {
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'btn';
+        nextBtn.innerHTML = '下一页 ›';
+        nextBtn.addEventListener('click', () => applyFiltersAndRender(page + 1));
+        pag.appendChild(nextBtn);
+      }
+    }
+    
+    function updateFavButton(btn, isFaved) {
+      const icon = btn.querySelector('.fav-icon');
+      const text = btn.querySelector('.fav-text');
+      if (isFaved) {
+        icon.textContent = '♥';
+        text.textContent = '已收藏';
+        btn.style.background = '#28a745';
+      } else {
+        icon.textContent = '♡';
+        text.textContent = '收藏';
+        btn.style.background = '#ff6b6b';
+      }
+    }
+    
+    function getTagName(tag) {
+      const tagNames = {
+        'beach': '海岛',
+        'city': '城市',
+        'nature': '自然'
+      };
+      return tagNames[tag] || tag;
+    }
+    
+    function viewDetails(id) {
+      const dest = ALL_DESTS.find(d => d.id === id);
+      if (dest) {
+        // 特殊处理东京，跳转到新的东京景点搜索页面
+        if (id === 'tokyo') {
+          window.location.href = 'tokyo_attractions.html';
+        } 
+        // 其他目的地保持原有行为
+        else if (dest.details) {
+          let detailsText = `查看 ${dest.title} 的详情页\n\n`;
+          detailsText += `描述：${dest.desc}\n\n`;
+          detailsText += `位置：${dest.details.location}\n`;
+          detailsText += `人口：${dest.details.population}\n`;
+          detailsText += `最佳旅游季节：${dest.details.bestSeason}\n\n`;
+          detailsText += `交通：${dest.details.transportation}\n\n`;
+          detailsText += `著名景点：${dest.details.attractions.join('、')}\n\n`;
+          detailsText += `特色美食：${dest.details.food.join('、')}\n\n`;
+          detailsText += `文化特色：${dest.details.culture}`;
+          alert(detailsText);
+        } else {
+          alert(`查看 ${dest.title} 的详情页\n\n描述：${dest.desc}\n\n（详情页面功能待实现）`);
+        }
+      }
+    }
+    
+    function clearFilters() {
+      document.getElementById('search').value = '';
+      document.getElementById('filter').value = '';
+      applyFiltersAndRender(1);
+    }
+
+    // 防抖搜索
+    const debouncedSearch = debounce(() => applyFiltersAndRender(1), 300);
+    
+    document.addEventListener('DOMContentLoaded', ()=>{
+      // 检查是否通过file://协议访问
+      if (window.location.protocol === 'file:') {
+        console.warn('检测到file://协议访问，直接使用内嵌数据');
+        ALL_DESTS = getDefaultDestinations();
+        applyFiltersAndRender(1);
+        
+        // 显示提示信息
+        const notice = document.createElement('div');
+        notice.innerHTML = `
+          <div style="background: #e3f2fd; color: #1565c0; padding: 1rem; border-radius: 8px; margin: 1rem 0; text-align: center; border-left: 4px solid #2196f3;">
+            <strong>💡 提示</strong><br>
+            检测到您直接打开了HTML文件。为了获得最佳体验，建议使用本地服务器：<br>
+            <small>运行 start_server.bat 或 start_node_server.bat</small>
+          </div>
+        `;
+        document.querySelector('.container').insertBefore(notice, document.querySelector('.container').firstChild);
+      } else {
+        fetchDataAndRender(1);
+      }
+      
+      document.getElementById('search').addEventListener('input', debouncedSearch);
+      document.getElementById('filter').addEventListener('change', ()=>applyFiltersAndRender(1));
+      document.getElementById('show-fav').addEventListener('click', ()=>{
+        const favs = JSON.parse(localStorage.getItem('favs')||'[]');
+        const list = ALL_DESTS.filter(d=>favs.includes(d.id));
+        if (list.length===0){ 
+          showError('你还没有收藏任何目的地'); 
+          return; 
+        }
+        renderListWithPagination(list, 1);
+      });
+    });
+    
+    // 防抖函数
+    function debounce(func, wait) {
+      let timeout;
+      return function executedFunction(...args) {
+        const later = () => {
+          clearTimeout(timeout);
+          func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+      };
+    }
+  </script>
+</body>
+</html>

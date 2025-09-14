@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>关于我们 — 漫游世界</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <h1 class="logo">漫游世界</h1>
+      <nav class="nav">
+        <a href="index.html">首页</a>
+        <a href="destinations.html">目的地</a>
+        <a href="about.html" class="active">关于我们</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="about-card card">
+      <h2>我们的使命</h2>
+      <p>用旅行连接世界，用故事启发心灵。我们致力于提供真实、有温度的旅行建议与体验。</p>
+      <h3>团队成员</h3>
+      <ul>
+        <li>产品：张三</li>
+        <li>前端：李四</li>
+        <li>设计：王五</li>
+      </ul>
+    </section>
+  </main>
+
+  <section class="container form-page">
+    <form id="contact-form" class="card form-card" role="form" aria-labelledby="contact-heading">
+      <h3 id="contact-heading" style="text-align:center;margin-bottom:1rem">联系我们</h3>
+      
+      <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 250px;">
+          <label for="contact-name" style="display: block; margin-bottom: 0.3rem;">姓名</label>
+          <input id="contact-name" type="text" placeholder="请输入姓名" required style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+        <div style="flex: 1; min-width: 250px;">
+          <label for="contact-email" style="display: block; margin-bottom: 0.3rem;">邮箱</label>
+          <input id="contact-email" type="email" placeholder="name@example.com" required style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+      </div>
+      
+      <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 250px;">
+          <label for="contact-phone" style="display: block; margin-bottom: 0.3rem;">手机</label>
+          <input id="contact-phone" type="tel" placeholder="11位手机号" required style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+        <div style="flex: 1; min-width: 250px;">
+          <label for="contact-subject" style="display: block; margin-bottom: 0.3rem;">主题</label>
+          <select id="contact-subject" required style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+            <option value="">选择一个主题...</option>
+            <option value="booking">预订咨询</option>
+            <option value="feedback">意见反馈</option>
+            <option value="cooperation">商务合作</option>
+            <option value="other">其他问题</option>
+          </select>
+        </div>
+      </div>
+      
+      <div style="margin-bottom: 1rem;">
+        <label for="contact-msg" style="display: block; margin-bottom: 0.3rem;">留言</label>
+        <textarea id="contact-msg" rows="5" placeholder="请描述您的需求。" required style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;"></textarea>
+      </div>
+      
+      <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 250px;">
+          <label for="contact-date" style="display: block; margin-bottom: 0.3rem;">期望联系日期</label>
+          <input id="contact-date" type="date" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+        <div style="flex: 1; min-width: 250px;">
+          <label for="contact-file" style="display: block; margin-bottom: 0.3rem;">相关附件 (可选)</label>
+          <input id="contact-file" type="file" style="width: 100%; padding: 0.5rem;">
+        </div>
+      </div>
+      
+      <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+        <button type="submit" class="btn" style="background-color: #2196F3; color: white; padding: 0.6rem 1.5rem; border: none; border-radius: 4px; cursor: pointer;">提交</button>
+        <button type="button" style="background-color: #f5f5f5; padding: 0.6rem 1.5rem; border: 1px solid #ddd; border-radius: 4px; cursor: pointer;">载入草稿</button>
+        <button type="button" style="background-color: #f5f5f5; padding: 0.6rem 1.5rem; border: 1px solid #ddd; border-radius: 4px; cursor: pointer;">清除草稿</button>
+      </div>
+    </form>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2025 漫游世界</p>
+    </div>
+  </footer>
+  <script src="js/main.js"></script>
+</body>
+</html>

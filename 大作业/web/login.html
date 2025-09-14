@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>登录 — 漫游世界</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <h1 class="logo">漫游世界</h1>
+      <nav class="nav">
+        <a href="index.html">首页</a>
+        <a href="destinations.html">目的地</a>
+        <a href="about.html">关于我们</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container form-page" role="main">
+    <form id="login-form" class="card form-card" role="form" aria-labelledby="login-heading">
+      <h2 id="login-heading">登录</h2>
+      <label for="login-email">邮箱
+        <input type="email" id="login-email" required placeholder="your@email.com" aria-describedby="email-help">
+      </label>
+      <label for="login-password">密码
+        <input type="password" id="login-password" required minlength="6" aria-describedby="password-help">
+      </label>
+      <label class="inline" for="remember">
+        <input type="checkbox" id="remember"> 记住我
+      </label>
+      <button type="submit" class="btn primary">登录</button>
+      <p>还没有账号？ <a href="register.html">注册</a></p>
+    </form>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2025 漫游世界</p>
+    </div>
+  </footer>
+  <script src="js/main.js"></script>
+</body>
+</html>

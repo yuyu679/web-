@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>东京景点搜索 — 漫游世界</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .tokyo-container {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+    .tokyo-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .tokyo-header h1 {
+      font-size: 2.5rem;
+      color: #333;
+      margin-bottom: 1rem;
+    }
+    .tokyo-header p {
+      color: #666;
+      font-size: 1.1rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .search-section {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      border-radius: var(--radius);
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+    .search-bar {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .search-input-wrapper {
+      flex: 1;
+      position: relative;
+    }
+    .search-input-wrapper input {
+      width: 100%;
+      padding: 0.8rem 1rem 0.8rem 3rem;
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+    .search-input-wrapper input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(43, 124, 255, 0.1);
+    }
+    .search-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #666;
+    }
+    .filters-section {
+      margin-top: 1.5rem;
+    }
+    .filters-title {
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .category-filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .filter-group {
+      background: white;
+      border-radius: var(--radius);
+      padding: 1rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .filter-group h4 {
+      margin-bottom: 0.8rem;
+      color: #333;
+      font-size: 0.95rem;
+    }
+    .filter-options {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+    .filter-option {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+      border: 2px solid var(--border);
+      transition: var(--transition);
+      font-size: 0.9rem;
+    }
+    .filter-option:hover {
+      border-color: var(--accent);
+      background: rgba(43, 124, 255, 0.05);
+    }
+    .filter-option.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .filter-option input[type="checkbox"] {
+      display: none;
+    }
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .results-count {
+      color: #666;
+    }
+    .sort-options {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .sort-btn {
+      padding: 0.4rem 0.8rem;
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: var(--transition);
+    }
+    .sort-btn:hover {
+      border-color: var(--accent);
+    }
+    .sort-btn.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .attractions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+    .attraction-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: var(--transition);
+      background: white;
+      box-shadow: var(--shadow);
+    }
+    .attraction-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
+    }
+    .attraction-image {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+    .attraction-card:hover .attraction-image {
+      transform: scale(1.05);
+    }
+    .attraction-info {
+      padding: 1.2rem;
+    }
+    .attraction-name {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #333;
+    }
+    .attraction-desc {
+      color: #666;
+      margin-bottom: 1rem;
+      line-height: 1.5;
+    }
+    .attraction-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.85rem;
+      color: #666;
+    }
+    .attraction-tags {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+    .attraction-tag {
+      background: #e3f2fd;
+      color: #1976d2;
+      padding: 0.2rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    .no-results {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: #666;
+      grid-column: 1 / -1;
+    }
+    .no-results h3 {
+      color: #333;
+      margin-bottom: 1rem;
+    }
+    .map-container {
+      margin-top: 2rem;
+      height: 400px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .map-placeholder {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      font-size: 1.1rem;
+    }
+    .highlight {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+    .btn-secondary:hover {
+      background: #545b62;
+    }
+    .clear-all {
+      margin-top: 1rem;
+      text-align: right;
+    }
+    @media (max-width: 768px) {
+      .tokyo-header h1 {
+        font-size: 2rem;
+      }
+      .search-bar {
+        flex-direction: column;
+      }
+      .search-input-wrapper {
+        width: 100%;
+      }
+      .category-filters {
+        grid-template-columns: 1fr;
+      }
+      .attractions-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <h1 class="logo">漫游世界</h1>
+      <nav class="nav">
+        <a href="index.html">首页</a>
+        <a href="destinations.html">目的地</a>
+        <a href="tokyo_attractions.html" class="active">东京景点搜索</a>
+        <a href="about.html">关于我们</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="tokyo-container">
+      <div class="tokyo-header">
+        <h1>东京景点搜索</h1>
+        <p>探索东京这座充满活力的城市，发现适合您的景点和体验。使用下方筛选器找到您感兴趣的地方。</p>
+      </div>
+
+      <div class="search-section">
+        <div class="search-bar">
+          <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input id="attraction-search" type="text" placeholder="搜索景点名称、关键词或描述...">
+          </div>
+          <button id="search-btn" class="btn">搜索</button>
+        </div>
+
+        <div class="filters-section">
+          <div class="filters-title">
+            <h3>筛选条件</h3>
+          </div>
+
+          <div class="category-filters">
+            <!-- 景点类型 -->
+            <div class="filter-group">
+              <h4>景点类型</h4>
+              <div class="filter-options">
+                <label class="filter-option">
+                  <input type="checkbox" class="type-filter" value="landmark">
+                  <span>地标建筑</span>
+                </label>
+                <label class="filter-option">
+                  <input type="checkbox" class="type-filter" value="temple">
+                  <span>寺庙神社</span>
+                </label>
+                <label class="filter-option">
+                  <input type="checkbox" class="type-filter" value="park">
+                  <span>公园</span>
+                </label>
+                <label class="filter-option">
+                  <input type="checkbox" class="type-filter" value="shopping">
+                  <span>购物区</span>
+                </label>
+                <label class="filter-option">
+                  <input type="checkbox" class="type-filter" value="museum">
+                  <span>博物馆</span>
+                </label>
+                <label class="filter-option">
+                  <input type="checkbox" class="type-filter" value="entertainment">
+                  <span>娱乐设施</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 适合场景 -->
+            <div class="filter-group">
+              <h4>适合场景</h4>
+              <div class="filter-options">
+                <label class="filter-option">
+                  <input type="checkbox" class="scene-filter" value="photography">
+                  <span>拍照打卡</span>
+                </label>
+                <label class="filter-option">
+                  <input type="checkbox" class="scene-filter" value="family">
+                  <span>亲子活动</span>
+                </label>
+                <label class="filter-option">
+                  <input type="checkbox" class="scene-filter" value="culture">
+                  <span>文化体验</span>
+                </label>
+                <label class="filter-option">
+                  <input type="checkbox" class="scene-filter" value="shopping">
+                  <span>购物</span>
+                </label>
+                <label class="filter-option">
+                  <input type="checkbox" class="scene-filter" value="relaxation">
+                  <span>休闲放松</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 交通便利性 -->
+            <div class="filter-group">
+              <h4>交通便利性</h4>
+              <div class="filter-options">
+                <label class="filter-option">
+                  <input type="checkbox" class="transport-filter" value="subway-close">
+                  <span>地铁步行5分钟</span>
+                </label>
+                <label class="filter-option">
+                  <input type="checkbox" class="transport-filter" value="subway-medium">
+                  <span>地铁步行10分钟</span>
+                </label>
+                <label class="filter-option">
+                  <input type="checkbox" class="transport-filter" value="bus-access">
+                  <span>公交可达</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="clear-all">
+            <button id="clear-filters" class="btn-secondary">清除所有筛选</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-section">
+        <div class="results-header">
+          <h3>搜索结果</h3>
+          <div class="sort-options">
+            <button class="sort-btn active" data-sort="recommended">推荐排序</button>
+            <button class="sort-btn" data-sort="popularity">人气排序</button>
+          </div>
+        </div>
+
+        <div class="results-count" id="results-count">
+          找到 <span class="highlight">0</span> 个景点
+        </div>
+
+        <div class="attractions-grid" id="attractions-grid">
+          <!-- 景点卡片将通过JavaScript动态生成 -->
+          <div class="no-results">
+            <h3>暂无搜索结果</h3>
+            <p>请输入关键词或选择筛选条件进行搜索</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-container">
+        <div class="map-placeholder">
+          <div>
+            <p>🗺️ 地图视图</p>
+            <p style="margin-top: 0.5rem; font-size: 0.9rem;">显示筛选结果的位置分布</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2025 漫游世界</p>
+    </div>
+  </footer>
+
+  <script>
+    // 将TOKYO_ATTRACTION_DATA数组替换为以下内容
+    const TOKYO_ATTRACTION_DATA = [
+      {
+        name: "东京塔",
+        description: "东京的地标建筑，提供壮观的城市全景，夜晚灯光璀璨，是拍照打卡的绝佳地点。",
+        image: "images/1.jpg",
+        rating: 4.7,
+        duration: "2-3小时",
+        price: "¥1200",
+        area: "港区",
+        type: ["landmark"],
+        scene: ["photography", "romantic"],
+        transport: ["subway-close", "bus-access"]
+      },
+      {
+        name: "浅草寺",
+        description: "东京最古老的寺庙，雷门是其标志性建筑，寺内气氛宁静，周边有许多传统小吃店。",
+        image: "images/2.jpg",
+        rating: 4.6,
+        duration: "1-2小时",
+        price: "免费",
+        area: "台东区",
+        type: ["temple"],
+        scene: ["culture", "photography"],
+        transport: ["subway-close", "bus-access"]
+      },
+      {
+        name: "明治神宫",
+        description: "位于繁华的涩谷区，是东京最重要的神社之一，周围环绕着茂密的森林，环境清幽。",
+        image: "images/3.jpg",
+        rating: 4.5,
+        duration: "1.5-2.5小时",
+        price: "免费",
+        area: "涩谷区",
+        type: ["temple"],
+        scene: ["culture", "relaxation"],
+        transport: ["subway-medium", "bus-access"]
+      },
+      {
+        name: "上野公园",
+        description: "东京最大的城市公园之一，春季樱花盛开时尤为美丽，园内还有多个博物馆。",
+        image: "images/4.jpg",
+        rating: 4.4,
+        duration: "2-4小时",
+        price: "免费",
+        area: "台东区",
+        type: ["park"],
+        scene: ["relaxation", "family", "photography"],
+        transport: ["subway-close", "bus-access"]
+      },
+      {
+        name: "涩谷十字路口",
+        description: "世界上最繁忙的十字路口之一，人流量极大，是体验东京都市活力的最佳地点。",
+        image: "images/5.jpg",
+        rating: 4.3,
+        duration: "1-2小时",
+        price: "免费",
+        area: "涩谷区",
+        type: ["landmark"],
+        scene: ["photography", "shopping"],
+        transport: ["subway-close", "bus-access"]
+      },
+      {
+        name: "银座",
+        description: "东京最著名的购物区，云集了世界顶级品牌和百货公司，是购物和美食的天堂。",
+        image: "images/6.jpg",
+        rating: 4.5,
+        duration: "3-5小时",
+        price: "视购物情况而定",
+        area: "中央区",
+        type: ["shopping"],
+        scene: ["shopping", "dining"],
+        transport: ["subway-close", "bus-access"]
+      },
+      {
+        name: "东京迪士尼乐园",
+        description: "亚洲第一座迪士尼主题乐园，充满梦幻和欢乐，适合全家人游玩。",
+        image: "images/7.jpg",
+        rating: 4.8,
+        duration: "全天",
+        price: "¥7500",
+        area: "千叶县",
+        type: ["entertainment"],
+        scene: ["family", "entertainment", "photography"],
+        transport: ["bus-access"]
+      },
+      {
+        name: "东京晴空塔",
+        description: "世界第二高的自立式铁塔，提供360度的东京全景，塔顶有观景台和餐厅。",
+        image: "images/8.jpg",
+        rating: 4.6,
+        duration: "2-3小时",
+        price: "¥2000",
+        area: "墨田区",
+        type: ["landmark"],
+        scene: ["photography", "dining"],
+        transport: ["subway-close", "bus-access"]
+      },
+      {
+        name: "东京国立博物馆",
+        description: "日本最大的博物馆，收藏了大量珍贵的艺术品和历史文物，展示了日本悠久的历史文化。",
+        image: "images/9.jpg",
+        rating: 4.5,
+        duration: "3-4小时",
+        price: "¥1500",
+        area: "台东区",
+        type: ["museum"],
+        scene: ["culture"],
+        transport: ["subway-medium", "bus-access"]
+      },
+      {
+        name: "新宿御苑",
+        description: "东京市中心的大型公园，融合了日本传统和西方风格的庭园设计，四季景色各异。",
+        image: "images/10.jpg",
+        rating: 4.5,
+        duration: "2-3小时",
+        price: "¥500",
+        area: "新宿区",
+        type: ["park"],
+        scene: ["relaxation", "photography", "family"],
+        transport: ["subway-close", "bus-access"]
+      }
+    ];
+
+    // DOM元素
+    const searchInput = document.getElementById('attraction-search');
+    const searchBtn = document.getElementById('search-btn');
+    const clearFiltersBtn = document.getElementById('clear-filters');
+    const attractionsGrid = document.getElementById('attractions-grid');
+    const resultsCount = document.getElementById('results-count');
+    const filterOptions = document.querySelectorAll('.filter-option');
+    const sortBtns = document.querySelectorAll('.sort-btn');
+    
+    // 初始化变量
+    let filteredAttractions = [];
+    let currentSort = 'recommended';
+    
+    // 初始化页面
+    function init() {
+      // 添加筛选选项点击事件
+      filterOptions.forEach(option => {
+        option.addEventListener('click', () => {
+          const checkbox = option.querySelector('input[type="checkbox"]');
+          checkbox.checked = !checkbox.checked;
+          option.classList.toggle('active', checkbox.checked);
+          applyFilters();
+        });
+      });
+      
+      // 添加排序按钮点击事件
+      sortBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          sortBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentSort = btn.dataset.sort;
+          applyFilters();
+        });
+      });
+      
+      // 添加搜索按钮点击事件
+      searchBtn.addEventListener('click', applyFilters);
+      
+      // 添加回车键搜索
+      searchInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          applyFilters();
+        }
+      });
+      
+      // 添加清除筛选按钮点击事件
+      clearFiltersBtn.addEventListener('click', clearAllFilters);
+      
+      // 初始显示所有景点
+      filteredAttractions = [...TOKYO_ATTRACTION_DATA];
+      renderAttractions();
+    }
+    
+    // 应用筛选
+    function applyFilters() {
+      const searchTerm = searchInput.value.toLowerCase().trim();
+      
+      // 获取选中的筛选条件
+      const selectedTypes = Array.from(document.querySelectorAll('.type-filter:checked')).map(cb => cb.value);
+      const selectedScenes = Array.from(document.querySelectorAll('.scene-filter:checked')).map(cb => cb.value);
+      const selectedTransports = Array.from(document.querySelectorAll('.transport-filter:checked')).map(cb => cb.value);
+      
+      // 筛选景点
+      filteredAttractions = TOKYO_ATTRACTION_DATA.filter(attraction => {
+        // 搜索词筛选
+        const matchesSearch = !searchTerm || 
+          attraction.name.toLowerCase().includes(searchTerm) ||
+          attraction.description.toLowerCase().includes(searchTerm) ||
+          attraction.area.toLowerCase().includes(searchTerm) ||
+          attraction.type.some(t => t.includes(searchTerm)) ||
+          attraction.scene.some(s => s.includes(searchTerm));
+        
+        // 类型筛选
+        const matchesType = selectedTypes.length === 0 || 
+          attraction.type.some(t => selectedTypes.includes(t));
+        
+        // 场景筛选
+        const matchesScene = selectedScenes.length === 0 || 
+          attraction.scene.some(s => selectedScenes.includes(s));
+        
+        // 交通筛选
+        const matchesTransport = selectedTransports.length === 0 || 
+          attraction.transport.some(t => selectedTransports.includes(t));
+        
+        return matchesSearch && matchesType && matchesScene && matchesTransport;
+      });
+      
+      // 排序
+      sortAttractions();
+      
+      // 渲染结果
+      renderAttractions();
+    }
+    
+    // 排序景点
+    function sortAttractions() {
+      switch(currentSort) {
+        case 'popularity':
+          filteredAttractions.sort((a, b) => b.rating - a.rating);
+          break;
+        case 'distance':
+          // 这里可以根据实际需求实现距离排序，目前仅作为示例
+          filteredAttractions.sort((a, b) => a.name.localeCompare(b.name));
+          break;
+        case 'recommended':
+        default:
+          // 默认排序（保持原顺序）
+          break;
+      }
+    }
+    
+    // 渲染景点
+    function renderAttractions() {
+      // 更新结果计数
+      resultsCount.innerHTML = `
+        找到 <span class="highlight">${filteredAttractions.length}</span> 个景点
+      `;
+      
+      // 清空网格
+      attractionsGrid.innerHTML = '';
+      
+      // 如果没有结果
+      if (filteredAttractions.length === 0) {
+        attractionsGrid.innerHTML = `
+          <div class="no-results">
+            <h3>未找到匹配的景点</h3>
+            <p>请尝试调整搜索关键词或筛选条件</p>
+            <button class="btn" onclick="clearAllFilters()" style="margin-top: 1rem;">清除所有筛选</button>
+          </div>
+        `;
+        return;
+      }
+      
+      // 创建景点卡片
+      filteredAttractions.forEach(attraction => {
+        const card = document.createElement('div');
+        card.className = 'attraction-card';
+        
+        // 生成标签HTML
+        const typeTags = attraction.type.map(type => {
+          const typeNames = {
+            'landmark': '地标建筑',
+            'temple': '寺庙神社',
+            'park': '公园',
+            'shopping': '购物区',
+            'museum': '博物馆',
+            'entertainment': '娱乐设施',
+            'family': '亲子设施'
+          };
+          return `<span class="attraction-tag">${typeNames[type] || type}</span>`;
+        }).join('');
+        
+        // 生成场景标签HTML
+        const sceneTags = attraction.scene.slice(0, 2).map(scene => {
+          const sceneNames = {
+            'photography': '拍照打卡',
+            'family': '亲子活动',
+            'culture': '文化体验',
+            'shopping': '购物',
+            'relaxation': '休闲放松',
+            'entertainment': '娱乐',
+            'dining': '美食',
+            'romantic': '浪漫约会'
+          };
+          return `<span class="attraction-tag">${sceneNames[scene] || scene}</span>`;
+        }).join('');
+        
+        card.innerHTML = `
+          <img src="${attraction.image}" alt="${attraction.name}" class="attraction-image">
+          <div class="attraction-info">
+            <h4 class="attraction-name">${attraction.name}</h4>
+            <p class="attraction-desc">${attraction.description}</p>
+            
+            <div class="attraction-meta">
+              <div class="meta-item">
+                <span>⭐</span>
+                <span>${attraction.rating}</span>
+              </div>
+              <div class="meta-item">
+                <span>⏱️</span>
+                <span>${attraction.duration}</span>
+              </div>
+              <div class="meta-item">
+                <span>💰</span>
+                <span>${attraction.price}</span>
+              </div>
+              <div class="meta-item">
+                <span>📍</span>
+                <span>${attraction.area}</span>
+              </div>
+            </div>
+            
+            <div class="attraction-tags">
+              ${typeTags}
+              ${sceneTags}
+            </div>
+          </div>
+        `;
+        
+        attractionsGrid.appendChild(card);
+      });
+    }
+    
+    // 清除所有筛选
+    function clearAllFilters() {
+      // 清空搜索框
+      searchInput.value = '';
+      
+      // 取消所有筛选选项的选中状态
+      document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+        checkbox.checked = false;
+      });
+      
+      // 移除活动状态
+      document.querySelectorAll('.filter-option').forEach(option => {
+        option.classList.remove('active');
+      });
+      
+      // 重置排序
+      sortBtns.forEach(btn => btn.classList.remove('active'));
+      document.querySelector('.sort-btn[data-sort="recommended"]').classList.add('active');
+      currentSort = 'recommended';
+      
+      // 应用筛选
+      applyFilters();
+    }
+    
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', init);
+    
+    // 暴露clearAllFilters函数到全局，以便在HTML中调用
+    window.clearAllFilters = clearAllFilters;
+  </script>
+</body>
+</html>

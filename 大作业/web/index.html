@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>漫游世界 — 旅游发现与预订</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header" role="banner">
+    <div class="container nav-wrap">
+      <h1 class="logo">漫游世界</h1>
+      <nav class="nav" role="navigation" aria-label="主导航">
+        <a href="index.html" class="active" aria-current="page">首页</a>
+        <a href="destinations.html">目的地</a>
+        <a href="about.html">关于我们</a>
+        <!-- 如果存在以下链接，请删除 -->
+        <!-- <a href="game.html">互动</a> -->
+        <a href="login.html">登录</a>
+      </nav>
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <span id="network-status" class="network-status online" style="font-size: 0.8rem; padding: 0.2rem 0.5rem; border-radius: 4px; background: #d4edda; color: #155724;">在线</span>
+        <button id="theme-toggle" class="btn" aria-label="切换夜间模式" title="切换夜间模式">夜间</button>
+      </div>
+    </div>
+  </header>
+
+  <main role="main">
+    <section class="hero" aria-label="欢迎区域">
+      <canvas id="particle-canvas" aria-hidden="true"></canvas>
+      <div class="hero-content container">
+        <h2 class="typewriter">探索世界 · 发现美好</h2>
+        <p>精选目的地、深度攻略与城市故事 — 开始你的下一段旅程。</p>
+        <a class="cta btn primary" href="destinations.html" role="button">查看目的地</a>
+      </div>
+    </section>
+
+    <section class="carousel container" id="carousel" aria-label="精选目的地轮播">
+      <div class="slide active" role="tabpanel" aria-label="巴厘岛 — 海天一色">
+        <img src="https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?w=1200&h=600&fit=crop&crop=center" alt="巴厘岛海滩风景，蓝天白云下的热带海滩" loading="eager" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="image-placeholder" style="display:none; height:350px; align-items:center; justify-content:center; background:linear-gradient(135deg, #667eea, #764ba2); color:white; font-size:1.2rem;">巴厘岛 — 海天一色</div>
+        <div class="slide-caption"><h3>巴厘岛 — 海天一色</h3></div>
+      </div>
+      <div class="slide" role="tabpanel" aria-label="京都 — 古韵新风">
+        <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1200&h=600&fit=crop&crop=center" alt="京都古建筑，传统日式建筑与樱花" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="image-placeholder" style="display:none; height:350px; align-items:center; justify-content:center; background:linear-gradient(135deg, #ffd89b, #19547b); color:white; font-size:1.2rem;">京都 — 古韵新风</div>
+        <div class="slide-caption"><h3>京都 — 古韵新风</h3></div>
+      </div>
+      <div class="slide" role="tabpanel" aria-label="冰岛 — 极光之旅">
+        <img src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=1200&h=600&fit=crop&crop=center" alt="冰岛极光，夜空中绚烂的绿色极光" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="image-placeholder" style="display:none; height:350px; align-items:center; justify-content:center; background:linear-gradient(135deg, #1f4037, #99f2c8); color:white; font-size:1.2rem;">冰岛 — 极光之旅</div>
+        <div class="slide-caption"><h3>冰岛 — 极光之旅</h3></div>
+      </div>
+      <div class="carousel-controls" role="group" aria-label="轮播控制">
+        <button id="prev" aria-label="上一张图片">‹</button>
+        <button id="next" aria-label="下一张图片">›</button>
+      </div>
+    </section>
+
+    <section class="cards container" aria-labelledby="recommendations-heading">
+      <h2 id="recommendations-heading">精选推荐</h2>
+      <div class="card-grid" role="list">
+        <article class="card" role="listitem">
+          <img src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=400&h=300&fit=crop&crop=center" alt="东京城市风景图" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="image-placeholder" style="display:none; height:200px; align-items:center; justify-content:center; background:linear-gradient(135deg, #ff9a9e, #fecfef); color:white; font-size:1rem; border-radius:8px;">城市慢游</div>
+          <h4>城市慢游</h4>
+          <p>走进小巷，品尝当地美食。</p>
+        </article>
+        <article class="card" role="listitem">
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop&crop=center" alt="海岛度假风景图" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="image-placeholder" style="display:none; height:200px; align-items:center; justify-content:center; background:linear-gradient(135deg, #a8edea, #fed6e3); color:white; font-size:1rem; border-radius:8px;">海岛度假</div>
+          <h4>海岛度假</h4>
+          <p>干净的海滩和慵懒的午后。</p>
+        </article>
+        <article class="card" role="listitem">
+          <img src="https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=400&h=300&fit=crop&crop=center" alt="自然探险风景图" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="image-placeholder" style="display:none; height:200px; align-items:center; justify-content:center; background:linear-gradient(135deg, #d299c2, #fef9d7); color:white; font-size:1rem; border-radius:8px;">自然探险</div>
+          <h4>自然探险</h4>
+          <p>山川湖海，遇见不一样的自己。</p>
+        </article>
+      </div>
+    </section>
+
+    
+    <section class="container" aria-labelledby="favorites-heading">
+      <h2 id="favorites-heading">你的收藏</h2>
+      <div id="fav-list" class="card-grid" role="list" aria-live="polite">
+        <!-- favorites injected by JS -->
+      </div>
+    </section>
+
+    <section class="video container" aria-labelledby="video-heading">
+      <h2 id="video-heading">目的地短片</h2>
+      <video controls loop muted aria-label="旅游目的地介绍视频" poster="images/placeholder3.svg">
+        <source src="video/sample.mp4" type="video/mp4">
+        <source src="https://cdn.jsdelivr.net/gh/pepsipu/public-static@main/travel-sample.mp4" type="video/mp4">
+        你的浏览器不支持 video 标签。
+      </video>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <p>© 2025 漫游世界. 版权所有</p>
+    </div>
+  </footer>
+
+  <script src="js/particle.js"></script>
+  <script src="js/carousel.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
